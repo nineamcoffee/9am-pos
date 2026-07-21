@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9AM POS Demo</title>
+<style>
+:root{
+ --bg:#f2efe5;--panel:#fffdf7;--green:#39452c;--green2:#56633d;
+ --gold:#ef6c32;--text:#252a20;--muted:#77796e;--line:#d9d5c6;
+ --red:#a84134;--amber:#d78432;--ok:#657344;--orange:#ef6c32;
+ --olive:#39452c;--olive2:#56633d;--cream:#f2efe5;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.topbar{height:70px;background:var(--green);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:46px;height:46px;border-radius:13px;background:var(--gold);color:var(--green);display:grid;place-items:center;font-weight:900}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{padding:8px 10px;border:1px solid #ffffff36;border-radius:10px;background:#ffffff12}
+.btn{padding:11px 14px;border-radius:11px;background:var(--green2);color:#fff}
+.btn.secondary{background:#ece7dc;color:var(--text)}
+.btn.gold{background:var(--gold);color:#1d2a24}
+.btn.red{background:var(--red)}
+.btn.ok{background:var(--ok)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}
+.sidebar{background:var(--panel);border-left:1px solid var(--line);padding:14px}
+.navbtn{width:100%;text-align:right;padding:13px;border-radius:10px;background:transparent;margin-bottom:7px;color:var(--text)}
+.navbtn.active{background:var(--green);color:white}
+.content{padding:14px;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 340px;gap:14px}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.product{background:white;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:right}
+.product .icon{height:62px;border-radius:10px;background:#eee7d8;display:grid;place-items:center;font-size:30px;margin-bottom:8px}
+.product .price{font-weight:800;color:var(--green);margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs button{padding:9px 12px;border-radius:9px;background:#ece7dc}
+.tabs button.active{background:var(--green);color:white}
+.cart{display:flex;flex-direction:column;min-height:620px}
+.cartitems{flex:1;overflow:auto}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:28px;height:28px;border-radius:8px;background:#ece7dc}
+.sum{display:flex;justify-content:space-between;margin:8px 0}.total{font-size:21px;font-weight:900;color:var(--green)}
+.field{margin-bottom:11px}.field label{display:block;margin-bottom:5px;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white}
+.tablegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.tablecard{padding:16px;border-radius:14px;border:1px solid var(--line);background:white}
+.tablecard.free{border-right:6px solid var(--ok)}.tablecard.busy{border-right:6px solid var(--amber)}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:24px;color:var(--green)}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal.show{display:flex}.modalbox{width:min(620px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:18px}
+.notice{padding:10px;border-radius:10px;background:#fff1c9;color:#6b5312;margin-bottom:10px}.success{background:#dff3e8;color:#215d3f}.danger{background:#f8dddd;color:#7a2823}
+.login{min-height:100vh;display:grid;place-items:center;background:var(--bg);padding:20px}.loginbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}.loginlogo{width:78px;height:78px;border-radius:22px;background:var(--green);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:24px;margin:0 auto 14px}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;gap:6px;border-left:0;border-bottom:1px solid var(--line)}.navbtn{min-width:145px;margin:0}.grid2{grid-template-columns:1fr}.statgrid{grid-template-columns:1fr 1fr}}
+
+.logo,.loginlogo{overflow:hidden;background:var(--olive)!important;border:2px solid var(--orange)}
+.logo img,.loginlogo img{width:100%;height:100%;object-fit:cover;display:block}
+.topbar{background:linear-gradient(135deg,var(--olive),#26321f)}
+.navbtn.active{background:var(--olive);box-shadow:inset 4px 0 0 var(--orange)}
+.btn{background:var(--olive2)}
+.btn.gold{background:var(--orange);color:#fff}
+.btn.ok{background:#657344}
+.product{transition:.15s ease;border-top:3px solid transparent}
+.product:hover{transform:translateY(-2px);border-top-color:var(--orange);box-shadow:0 8px 20px #39452c18}
+.product .icon{overflow:hidden;background:#e9e4d5!important}
+.product .icon img{width:100%;height:100%;object-fit:cover;display:block}
+.product-image-editor{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.product-image-preview{width:90px;height:70px;border-radius:10px;background:#ebe6d8;overflow:hidden;display:grid;place-items:center;font-size:28px}
+.product-image-preview img{width:100%;height:100%;object-fit:cover}
+.upload-label{display:inline-block;padding:9px 12px;border-radius:9px;background:var(--orange);color:#fff;cursor:pointer}
+@media(max-width:700px){.product-image-editor{grid-template-columns:70px 1fr}.product-image-editor>div:last-child{grid-column:1/-1}}
+
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#39452c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="9AM POS">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+
+<section id="loginScreen" class="login">
+ <div class="loginbox">
+  <div class="loginlogo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAK8AqgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAQF/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Ak8BUxwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/9k=" alt="9AM logo"></div>
+  <h2 style="text-align:center;margin-top:0">دخول النظام</h2>
+  <div class="field"><label>المستخدم</label>
+   <select id="loginUser">
+    <option value="manager">أحمد المدير</option>
+    <option value="cashier">محمد الكاشير</option>
+   </select>
+  </div>
+  <div class="field"><label>الرقم السري</label><input id="loginPin" type="password" inputmode="numeric" value="1234" placeholder="المدير 1234 والكاشير 1111"></div>
+  <button class="btn" style="width:100%" onclick="login()">دخول</button>
+  <div id="loginMsg" class="small" style="text-align:center;margin-top:10px"></div>
+ </div>
+</section>
+
+<section id="systemScreen" class="hidden">
+<header class="topbar">
+ <div class="brand"><div class="logo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAK8AqgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAQF/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Ak8BUxwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/9k=" alt="9AM logo"></div><div><b>نظام التشغيل المؤقت</b><div class="small" style="color:#fff">نسخة تجريبية كاملة</div></div></div>
+ <div class="top-actions">
+  <div class="pill" id="currentUserLabel"></div>
+  <div class="pill" id="shiftLabel">لا توجد وردية مفتوحة</div>
+  <button class="btn gold" onclick="openShiftModal()">فتح وردية</button>
+  <button class="btn red managerOnly" onclick="openCloseShift()">إغلاق الوردية</button>
+  <button class="btn secondary" onclick="logout()">خروج</button>
+ </div>
+</header>
+
+<div class="app">
+ <aside class="sidebar">
+  <button class="navbtn active" onclick="showPage('pos',this)">الكاشير</button>
+  <button class="navbtn" onclick="showPage('tables',this)">الطاولات</button>
+  <button class="navbtn" onclick="showPage('expenses',this)">المصروفات</button>
+  <button class="navbtn managerOnly" onclick="showPage('shift',this)">الوردية والخزنة</button>
+  <button class="navbtn managerOnly" onclick="showPage('audit',this)">سجل الحركات</button>
+  <button class="navbtn managerOnly" onclick="showPage('inventory',this)">المخزون</button>
+<button class="navbtn managerOnly" onclick="showPage('hardware',this)">الطابعة والدرج</button>
+<button class="navbtn managerOnly" onclick="showPage('invoices',this)">الفواتير والأوردرات</button>
+<button class="navbtn managerOnly" onclick="showPage('admin',this)">الضبط والإدارة</button>
+<button class="navbtn managerOnly" onclick="showPage('dailyreports',this)">التقارير اليومية</button>
+<button class="navbtn managerOnly" onclick="showPage('weeklystock',this)">الجرد الأسبوعي</button>
+<button class="navbtn managerOnly" onclick="showPage('productimages',this)">صور المشروبات</button>
+ </aside>
+
+ <main class="content">
+  <section id="page-pos">
+   <div class="grid2">
+    <div class="card">
+     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">الكاشير</h2><input id="search" placeholder="بحث عن صنف" oninput="renderProducts()" style="padding:11px;border:1px solid var(--line);border-radius:9px;min-width:220px"></div>
+     <div class="tabs" id="categoryTabs"><button onclick='setCategory("\u0627\u0644\u0643\u0644",this)' class="active">الكل</button><button onclick='setCategory("Coffee / Hot Drinks",this)'>Coffee / Hot Drinks</button><button onclick='setCategory("Iced Coffee",this)'>Iced Coffee</button><button onclick='setCategory("Milk Shakes",this)'>Milk Shakes</button><button onclick='setCategory("Smoothie / Mix",this)'>Smoothie / Mix</button><button onclick='setCategory("Cocktails",this)'>Cocktails</button><button onclick='setCategory("Mix Soda",this)'>Mix Soda</button><button onclick='setCategory("Fresh Juice",this)'>Fresh Juice</button><button onclick='setCategory("Soft Drinks",this)'>Soft Drinks</button><button onclick='setCategory("Desserts",this)'>Desserts</button><button onclick='setCategory("Cookies",this)'>Cookies</button><button onclick='setCategory("Extras",this)'>Extras</button></div>
+     <div class="products" id="products"></div>
+    </div>
+    <div class="card cart">
+     <h3 style="margin-top:0">طلب جديد</h3>
+     <div class="field"><label>نوع الطلب</label><select id="orderType"><option>طاولة</option><option>تيك أواي</option><option>توصيل</option></select></div>
+     <div class="field"><label>رقم الطاولة</label><select id="tableSelect"></select></div>
+     <div class="cartitems" id="cartItems"></div>
+     <div class="sum"><span>الإجمالي الفرعي</span><b id="subtotal">0</b></div>
+     <div class="sum"><span>ضريبة 14 بالمية</span><b id="tax">0</b></div>
+     <div class="sum total"><span>الإجمالي</span><span id="total">0</span></div>
+     <div class="field"><label>طريقة الدفع</label><select id="paymentMethod"><option>نقدي</option><option>فيزا</option><option>مختلط</option></select></div>
+     <button class="btn ok" style="width:100%;padding:14px" onclick="completeSale()">تحصيل وتسجيل البيع</button>
+    </div>
+   </div>
+  </section>
+
+  <section id="page-tables" class="hidden">
+   <div class="card"><h2>الطاولات</h2><div id="tablesGrid" class="tablegrid"></div></div>
+  </section>
+
+  <section id="page-expenses" class="hidden">
+   <div class="grid2">
+    <div class="card">
+     <h2>إضافة مصروف</h2>
+     <div class="field"><label>البيان</label><input id="expenseDesc" placeholder="مثال شراء ثلج"></div>
+     <div class="field"><label>المبلغ</label><input id="expenseAmount" type="number"></div>
+     <button class="btn" onclick="addExpense()">تسجيل المصروف</button>
+    </div>
+    <div class="card"><h2>مصروفات الوردية</h2><div id="expensesList"></div></div>
+   </div>
+  </section>
+
+  <section id="page-shift" class="hidden">
+   <div class="statgrid" id="shiftStats"></div>
+   <div class="card" style="margin-top:12px"><h2>حركة المبيعات</h2><div id="salesTable"></div></div>
+  </section>
+
+  <section id="page-audit" class="hidden">
+   <div class="card"><h2>سجل الحركات</h2><div id="auditTable"></div></div>
+  </section>
+
+  <section id="page-inventory" class="hidden">
+   <div class="card"><h2>المخزون</h2><div id="inventoryTable"></div></div>
+  </section>
+
+  <section id="page-hardware" class="hidden">
+   <div class="grid2">
+    <div class="card">
+     <h2>إعدادات الطابعة</h2>
+     <div class="field"><label>نوع الاتصال</label><select id="printerConnection"><option>Network ESC POS</option><option>USB عبر برنامج الربط</option><option>Bluetooth عبر برنامج الربط</option></select></div>
+     <div class="field"><label>عنوان الطابعة أو اسمها</label><input id="printerAddress" value="192.168.1.100"></div>
+     <div class="field"><label>مقاس الورق</label><select id="paperSize"><option>80 mm</option><option>58 mm</option></select></div>
+     <div class="field"><label>عدد نسخ الطباعة</label><select id="printCopies"><option value="1">نسخة واحدة</option><option value="2">نسختان</option><option value="3">3 نسخ</option></select></div>
+     <div class="field"><label>اسم المكان على الريسيت</label><input id="receiptTitle" value="9AM CAFE"></div>
+     <div class="field"><label>سطر أعلى الريسيت</label><input id="receiptHeader" value="شكرا لزيارتكم"></div>
+     <div class="field"><label>سطر أسفل الريسيت</label><input id="receiptFooter" value="نتمنى نشوفكم تاني"></div>
+     <label style="display:block;margin-bottom:7px"><input id="showCashier" type="checkbox" checked> إظهار اسم الكاشير</label>
+     <label style="display:block;margin-bottom:7px"><input id="showOrderType" type="checkbox" checked> إظهار نوع الطلب</label>
+     <label style="display:block;margin-bottom:7px"><input id="showTableNumber" type="checkbox" checked> إظهار رقم الطاولة</label>
+     <label style="display:block;margin-bottom:7px"><input id="showTax" type="checkbox" checked> إظهار الضريبة</label>
+     <label style="display:block;margin-bottom:7px"><input id="showPayment" type="checkbox" checked> إظهار طريقة الدفع</label>
+     <label style="display:block;margin-bottom:7px"><input id="autoPrint" type="checkbox" checked> طباعة الفاتورة بعد التحصيل تلقائيا</label>
+     <button class="btn" style="margin-top:12px" onclick="saveHardware()">حفظ الإعدادات</button>
+     <button class="btn secondary" style="margin-top:12px" onclick="testPrint()">طباعة فاتورة اختبار</button>
+    </div>
+    <div class="card">
+     <h2>إعدادات درج الكاشير</h2>
+     <div class="notice">الدرج يتوصل بالطابعة ويفتح بعد الدفع النقدي فقط</div>
+     <label><input id="drawerEnabled" type="checkbox" checked> تفعيل درج الكاشير</label>
+     <div class="field" style="margin-top:10px"><label>طريقة الفتح</label><select id="drawerMode"><option>بعد الدفع النقدي فقط</option><option>يدوي للمدير فقط</option></select></div>
+     <button class="btn gold" onclick="testDrawer()">اختبار فتح الدرج</button>
+     <button class="btn red" style="margin-top:10px" onclick="manualOpenDrawer()">فتح الدرج بدون أوردر</button>
+    </div>
+   </div>
+  </section>
+
+
+  <section id="page-invoices" class="hidden">
+   <div class="card">
+    <h2>الفواتير والأوردرات</h2>
+    <div class="notice">تعديل الفاتورة أو إلغاء الأوردر بالكامل متاح للمدير فقط</div>
+    <div id="invoiceManagementTable"></div>
+   </div>
+  </section>
+
+
+  <section id="page-admin" class="hidden">
+   <div class="grid2">
+    <div class="card">
+     <h2>المستخدمون وتغيير الباسورد</h2>
+     <div class="field"><label>المستخدم</label>
+      <select id="passwordUser">
+       <option value="manager">أحمد المدير</option>
+       <option value="cashier">محمد الكاشير</option>
+      </select>
+     </div>
+     <div class="field"><label>الباسورد الجديد</label><input id="newPassword" type="password" inputmode="numeric"></div>
+     <div class="field"><label>تأكيد الباسورد</label><input id="confirmPassword" type="password" inputmode="numeric"></div>
+     <button class="btn" onclick="changePassword()">تغيير الباسورد</button>
+    </div>
+    <div class="card">
+     <h2>صلاحيات الموظفين</h2>
+     <div class="notice">صلاحيات المدير ثابتة وكاملة. الاختيارات التالية خاصة بالكاشير.</div>
+     <label style="display:block;margin:8px 0"><input id="permSell" type="checkbox" checked> تسجيل المبيعات</label>
+     <label style="display:block;margin:8px 0"><input id="permExpenses" type="checkbox" checked> تسجيل المصروفات</label>
+     <label style="display:block;margin:8px 0"><input id="permOpenShift" type="checkbox"> فتح الوردية</label>
+     <label style="display:block;margin:8px 0"><input id="permViewReports" type="checkbox"> مشاهدة التقارير</label>
+     <label style="display:block;margin:8px 0"><input id="permViewStock" type="checkbox"> مشاهدة المخزون</label>
+     <label style="display:block;margin:8px 0"><input id="permDiscount" type="checkbox"> عمل خصم</label>
+     <label style="display:block;margin:8px 0"><input id="permReprint" type="checkbox"> إعادة طباعة فاتورة</label>
+     <label style="display:block;margin:8px 0"><input id="permManualDrawer" type="checkbox"> فتح الدرج بدون أوردر</label>
+     <label style="display:block;margin:8px 0"><input id="permEditInvoice" type="checkbox"> تعديل فاتورة</label>
+     <label style="display:block;margin:8px 0"><input id="permCancelOrder" type="checkbox"> إلغاء أوردر بالكامل</label>
+     <label style="display:block;margin:8px 0"><input id="permCloseShift" type="checkbox"> إغلاق الوردية</label>
+     <button class="btn ok" onclick="savePermissions()">حفظ الصلاحيات</button>
+    </div>
+   </div>
+   <div class="card" style="margin-top:12px">
+    <h2>إعدادات عامة</h2>
+    <div class="field"><label>اسم الفرع</label><input id="branchName" value="9AM"></div>
+    <div class="field"><label>رقم بداية الفواتير</label><input id="invoiceStart" type="number" value="1001"></div>
+    <label style="display:block;margin:8px 0"><input id="requireReason" type="checkbox" checked> إلزام كتابة سبب عند الإلغاء والتعديل وفتح الدرج</label>
+    <label style="display:block;margin:8px 0"><input id="lockClosedShift" type="checkbox" checked> منع أي تعديل بعد إغلاق الوردية</label>
+    <button class="btn" onclick="saveGeneralSettings()">حفظ الإعدادات العامة</button>
+   </div>
+  </section>
+
+  <section id="page-dailyreports" class="hidden">
+   <div class="statgrid" id="dailyReportStats"></div>
+   <div class="grid2" style="margin-top:12px">
+    <div class="card">
+     <h2>ملخص طرق الدفع</h2>
+     <div id="dailyPaymentSummary"></div>
+    </div>
+    <div class="card">
+     <h2>ملخص التشغيل</h2>
+     <div id="dailyOperationSummary"></div>
+    </div>
+   </div>
+   <div class="card" style="margin-top:12px">
+    <h2>أفضل الأصناف اليوم</h2>
+    <div id="dailyTopItems"></div>
+   </div>
+   <div class="card" style="margin-top:12px">
+    <h2>الفواتير الملغاة والمعدلة</h2>
+    <div id="dailyExceptions"></div>
+   </div>
+   <div style="margin-top:12px">
+    <button class="btn" onclick="printDailyReport()">طباعة التقرير اليومي</button>
+   </div>
+  </section>
+
+  <section id="page-weeklystock" class="hidden">
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+     <div><h2 style="margin:0">نموذج الجرد الأسبوعي</h2><div class="small">يشمل أصناف المنيو والخامات الأساسية، ويمكن تعديل الرصيد الفعلي والملاحظات.</div></div>
+     <div>
+      <button class="btn secondary" onclick="resetWeeklyCount()">بدء جرد جديد</button>
+      <button class="btn ok" onclick="saveWeeklyCount()">حفظ الجرد</button>
+      <button class="btn" onclick="printWeeklyCount()">طباعة نموذج الجرد</button>
+     </div>
+    </div>
+    <div class="tabs" id="stockTabs">
+     <button class="active" onclick="setStockView('all',this)">الكل</button>
+     <button onclick="setStockView('menu',this)">أصناف المنيو</button>
+     <button onclick="setStockView('materials',this)">الخامات</button>
+     <button onclick="setStockView('variance',this)">الفروق فقط</button>
+    </div>
+    <div id="weeklyStockSummary" class="statgrid" style="margin-bottom:12px"></div>
+    <div style="overflow:auto"><div id="weeklyStockTable"></div></div>
+   </div>
+  </section>
+
+
+  <section id="page-productimages" class="hidden">
+   <div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+     <div>
+      <h2 style="margin:0">صور المشروبات والأصناف</h2>
+      <div class="small">اختار صورة من جهازك لكل صنف. النظام يصغرها ويحفظها داخل النسخة التجريبية.</div>
+     </div>
+     <button class="btn red" onclick="clearAllProductImages()">مسح كل الصور</button>
+    </div>
+    <div class="field" style="margin-top:12px"><label>بحث عن صنف</label><input id="productImageSearch" oninput="renderProductImageManager()" placeholder="اكتب اسم المشروب أو القسم"></div>
+    <div id="productImageManager"></div>
+   </div>
+  </section>
+
+ </main>
+</div>
+</section>
+
+<div class="modal" id="shiftOpenModal"><div class="modalbox">
+ <h2>فتح وردية</h2>
+ <div class="field"><label>رصيد أول الوردية</label><input id="openingCash" type="number" value="1000"></div>
+ <div style="display:flex;gap:8px"><button class="btn secondary" onclick="closeModal('shiftOpenModal')">إلغاء</button><button class="btn ok" onclick="startShift()">فتح الوردية</button></div>
+</div></div>
+
+<div class="modal" id="closeShiftModal"><div class="modalbox">
+ <h2>إغلاق الوردية</h2>
+ <div class="notice">إغلاق الوردية للمدير فقط</div>
+ <div id="closeSummary"></div>
+ <div class="field"><label>النقدية الفعلية في الدرج</label><input id="actualCash" type="number"></div>
+ <div class="field"><label>ملاحظات</label><textarea id="closeNotes"></textarea></div>
+ <div style="display:flex;gap:8px"><button class="btn secondary" onclick="closeModal('closeShiftModal')">إلغاء</button><button class="btn red" onclick="confirmCloseShift()">تأكيد الإغلاق</button></div>
+</div></div>
+
+<script>
+const seedProducts=[
+{id:1,category:"Coffee / Hot Drinks",name:"Turkish coffee S",price:50,icon:"\u2615",stock:50},
+{id:2,category:"Coffee / Hot Drinks",name:"Turkish coffee D",price:70,icon:"\u2615",stock:50},
+{id:3,category:"Coffee / Hot Drinks",name:"Frensh coffee",price:90,icon:"\u2615",stock:50},
+{id:4,category:"Coffee / Hot Drinks",name:"Coffee hazelnut",price:90,icon:"\u2615",stock:50},
+{id:5,category:"Coffee / Hot Drinks",name:"Coffee caramel",price:90,icon:"\u2615",stock:50},
+{id:6,category:"Coffee / Hot Drinks",name:"Cappuccino",price:100,icon:"\u2615",stock:50},
+{id:7,category:"Coffee / Hot Drinks",name:"Flat white",price:90,icon:"\u2615",stock:50},
+{id:8,category:"Coffee / Hot Drinks",name:"Latte",price:100,icon:"\u2615",stock:50},
+{id:9,category:"Coffee / Hot Drinks",name:"Americano",price:90,icon:"\u2615",stock:50},
+{id:10,category:"Coffee / Hot Drinks",name:"Espresso S",price:60,icon:"\u2615",stock:50},
+{id:11,category:"Coffee / Hot Drinks",name:"Espresso D",price:80,icon:"\u2615",stock:50},
+{id:12,category:"Coffee / Hot Drinks",name:"Macchiato S",price:70,icon:"\u2615",stock:50},
+{id:13,category:"Coffee / Hot Drinks",name:"Macchiato D",price:85,icon:"\u2615",stock:50},
+{id:14,category:"Coffee / Hot Drinks",name:"Spanish latte",price:120,icon:"\u2615",stock:50},
+{id:15,category:"Coffee / Hot Drinks",name:"Cortado",price:90,icon:"\u2615",stock:50},
+{id:16,category:"Coffee / Hot Drinks",name:"Hot mocha",price:110,icon:"\u2615",stock:50},
+{id:17,category:"Coffee / Hot Drinks",name:"Hot chocolate",price:100,icon:"\u2615",stock:50},
+{id:18,category:"Coffee / Hot Drinks",name:"Hot matcha",price:110,icon:"\u2615",stock:50},
+{id:19,category:"Coffee / Hot Drinks",name:"Tea kettle",price:90,icon:"\ud83e\uded6",stock:50},
+{id:20,category:"Coffee / Hot Drinks",name:"Tea",price:35,icon:"\ud83e\uded6",stock:50},
+{id:21,category:"Coffee / Hot Drinks",name:"Green tea",price:45,icon:"\ud83e\uded6",stock:50},
+{id:22,category:"Coffee / Hot Drinks",name:"Flavored tea",price:85,icon:"\ud83e\uded6",stock:50},
+{id:23,category:"Coffee / Hot Drinks",name:"Apple cider",price:80,icon:"\ud83c\udf4e",stock:50},
+{id:24,category:"Coffee / Hot Drinks",name:"Sahlab",price:80,icon:"\ud83e\udd5b",stock:50},
+{id:25,category:"Coffee / Hot Drinks",name:"Hummus",price:60,icon:"\ud83e\udd63",stock:50},
+{id:26,category:"Coffee / Hot Drinks",name:"Tea & milk",price:80,icon:"\ud83e\udd5b",stock:50},
+{id:27,category:"Coffee / Hot Drinks",name:"Vitamin c",price:60,icon:"\ud83c\udf4b",stock:50},
+{id:28,category:"Coffee / Hot Drinks",name:"Cinnamon with milk",price:40,icon:"\ud83e\udd5b",stock:50},
+{id:29,category:"Iced Coffee",name:"Frapuccino classic",price:110,icon:"\ud83e\uddca",stock:50},
+{id:30,category:"Iced Coffee",name:"Frapuccino Lotus/Oreo",price:125,icon:"\ud83e\uddca",stock:50},
+{id:31,category:"Iced Coffee",name:"Frapuccino Caramel / Mocha",price:120,icon:"\ud83e\uddca",stock:50},
+{id:32,category:"Iced Coffee",name:"Ice mocha",price:120,icon:"\ud83e\uddca",stock:50},
+{id:33,category:"Iced Coffee",name:"Caramel machhiato",price:110,icon:"\ud83e\uddca",stock:50},
+{id:34,category:"Iced Coffee",name:"Ice matcha",price:110,icon:"\ud83e\uddca",stock:50},
+{id:35,category:"Iced Coffee",name:"Ice Spanish latte",price:130,icon:"\ud83e\uddca",stock:50},
+{id:36,category:"Iced Coffee",name:"Ice latte",price:110,icon:"\ud83e\uddca",stock:50},
+{id:37,category:"Iced Coffee",name:"Ice american",price:100,icon:"\ud83e\uddca",stock:50},
+{id:38,category:"Iced Coffee",name:"Ice matcha spanish",price:140,icon:"\ud83e\uddca",stock:50},
+{id:39,category:"Milk Shakes",name:"Vanilla",price:110,icon:"\ud83e\udd64",stock:50},
+{id:40,category:"Milk Shakes",name:"strawberry",price:110,icon:"\ud83e\udd64",stock:50},
+{id:41,category:"Milk Shakes",name:"Mango",price:110,icon:"\ud83e\udd64",stock:50},
+{id:42,category:"Milk Shakes",name:"Chocolate",price:110,icon:"\ud83e\udd64",stock:50},
+{id:43,category:"Milk Shakes",name:"Caramel",price:110,icon:"\ud83e\udd64",stock:50},
+{id:44,category:"Milk Shakes",name:"Oreo",price:125,icon:"\ud83e\udd64",stock:50},
+{id:45,category:"Milk Shakes",name:"Cookies",price:150,icon:"\ud83e\udd64",stock:50},
+{id:46,category:"Milk Shakes",name:"Pistachio",price:150,icon:"\ud83e\udd64",stock:50},
+{id:47,category:"Milk Shakes",name:"Berry",price:110,icon:"\ud83e\udd64",stock:50},
+{id:48,category:"Milk Shakes",name:"Mix berry",price:120,icon:"\ud83e\udd64",stock:50},
+{id:49,category:"Milk Shakes",name:"9:00 AM",price:150,icon:"\ud83e\udd64",stock:50},
+{id:50,category:"Smoothie / Mix",name:"Mango",price:110,icon:"\ud83c\udf79",stock:50},
+{id:51,category:"Smoothie / Mix",name:"Passion",price:120,icon:"\ud83c\udf79",stock:50},
+{id:52,category:"Smoothie / Mix",name:"Peach",price:110,icon:"\ud83c\udf79",stock:50},
+{id:53,category:"Smoothie / Mix",name:"Strawberry",price:110,icon:"\ud83c\udf79",stock:50},
+{id:54,category:"Smoothie / Mix",name:"Berry",price:110,icon:"\ud83c\udf79",stock:50},
+{id:55,category:"Smoothie / Mix",name:"Mix berry",price:120,icon:"\ud83c\udf79",stock:50},
+{id:56,category:"Smoothie / Mix",name:"Cola",price:110,icon:"\ud83c\udf79",stock:50},
+{id:57,category:"Smoothie / Mix",name:"pineapple",price:110,icon:"\ud83c\udf79",stock:50},
+{id:58,category:"Smoothie / Mix",name:"Orange",price:110,icon:"\ud83c\udf79",stock:50},
+{id:59,category:"Smoothie / Mix",name:"Lemon",price:100,icon:"\ud83c\udf79",stock:50},
+{id:60,category:"Smoothie / Mix",name:"SM Mix",price:140,icon:"\ud83c\udf79",stock:50},
+{id:61,category:"Cocktails",name:"Florida",price:100,icon:"\ud83c\udf78",stock:50},
+{id:62,category:"Cocktails",name:"Huawei",price:100,icon:"\ud83c\udf78",stock:50},
+{id:63,category:"Cocktails",name:"Pinacolada",price:120,icon:"\ud83c\udf78",stock:50},
+{id:64,category:"Cocktails",name:"Mango passion",price:120,icon:"\ud83c\udf78",stock:50},
+{id:65,category:"Cocktails",name:"Mango kiwi",price:130,icon:"\ud83c\udf78",stock:50},
+{id:66,category:"Cocktails",name:"Pink lemon",price:100,icon:"\ud83c\udf78",stock:50},
+{id:67,category:"Cocktails",name:"Green power",price:160,icon:"\ud83c\udf78",stock:50},
+{id:68,category:"Cocktails",name:"Avocado Mango",price:150,icon:"\ud83c\udf78",stock:50},
+{id:69,category:"Mix Soda",name:"Sunshine",price:110,icon:"\ud83e\udd64",stock:50},
+{id:70,category:"Mix Soda",name:"Sunrise",price:110,icon:"\ud83e\udd64",stock:50},
+{id:71,category:"Mix Soda",name:"Mojito Flv",price:120,icon:"\ud83e\udd64",stock:50},
+{id:72,category:"Mix Soda",name:"Mojito Redbull",price:140,icon:"\ud83e\udd64",stock:50},
+{id:73,category:"Mix Soda",name:"Mojito Classic",price:100,icon:"\ud83e\udd64",stock:50},
+{id:74,category:"Mix Soda",name:"Blue sky",price:110,icon:"\ud83e\udd64",stock:50},
+{id:75,category:"Mix Soda",name:"Blue electric",price:120,icon:"\ud83e\udd64",stock:50},
+{id:76,category:"Mix Soda",name:"Cherry cola",price:110,icon:"\ud83e\udd64",stock:50},
+{id:77,category:"Mix Soda",name:"Soda mint",price:110,icon:"\ud83e\udd64",stock:50},
+{id:78,category:"Mix Soda",name:"Ice Boba",price:110,icon:"\ud83e\udd64",stock:50},
+{id:79,category:"Mix Soda",name:"Ice Boba redbull",price:140,icon:"\ud83e\udd64",stock:50},
+{id:80,category:"Mix Soda",name:"Mix 9AM",price:150,icon:"\ud83e\udd64",stock:50},
+{id:81,category:"Fresh Juice",name:"Mango",price:90,icon:"\ud83e\uddc3",stock:50},
+{id:82,category:"Fresh Juice",name:"Strawberry",price:90,icon:"\ud83e\uddc3",stock:50},
+{id:83,category:"Fresh Juice",name:"Orange",price:80,icon:"\ud83e\uddc3",stock:50},
+{id:84,category:"Fresh Juice",name:"Guava",price:80,icon:"\ud83e\uddc3",stock:50},
+{id:85,category:"Fresh Juice",name:"Guavamilk",price:90,icon:"\ud83e\uddc3",stock:50},
+{id:86,category:"Fresh Juice",name:"Limon mint",price:80,icon:"\ud83e\uddc3",stock:50},
+{id:87,category:"Fresh Juice",name:"Frensh lemon",price:90,icon:"\ud83e\uddc3",stock:50},
+{id:88,category:"Fresh Juice",name:"Kiwi",price:100,icon:"\ud83e\uddc3",stock:50},
+{id:89,category:"Fresh Juice",name:"Water millon",price:90,icon:"\ud83e\uddc3",stock:50},
+{id:90,category:"Fresh Juice",name:"Banana milk",price:90,icon:"\ud83e\uddc3",stock:50},
+{id:91,category:"Soft Drinks",name:"Redbull",price:85,icon:"\ud83e\udd6b",stock:50},
+{id:92,category:"Soft Drinks",name:"Mousy",price:50,icon:"\ud83e\udd6b",stock:50},
+{id:93,category:"Soft Drinks",name:"Brill",price:50,icon:"\ud83e\udd6b",stock:50},
+{id:94,category:"Soft Drinks",name:"Fury / Twist",price:45,icon:"\ud83e\udd6b",stock:50},
+{id:95,category:"Soft Drinks",name:"V cola",price:35,icon:"\ud83e\udd6b",stock:50},
+{id:96,category:"Soft Drinks",name:"Schwepps",price:35,icon:"\ud83e\udd6b",stock:50},
+{id:97,category:"Soft Drinks",name:"Fairouz",price:35,icon:"\ud83e\udd6b",stock:50},
+{id:98,category:"Soft Drinks",name:"Spathis",price:30,icon:"\ud83e\udd6b",stock:50},
+{id:99,category:"Soft Drinks",name:"S water",price:15,icon:"\ud83d\udca7",stock:50},
+{id:100,category:"Desserts",name:"Molten cake",price:140,icon:"\ud83c\udf70",stock:50},
+{id:101,category:"Desserts",name:"Truffle chokolate",price:90,icon:"\ud83c\udf70",stock:50},
+{id:102,category:"Desserts",name:"Fudge cake",price:90,icon:"\ud83c\udf70",stock:50},
+{id:103,category:"Desserts",name:"Cheese cake FLV",price:120,icon:"\ud83c\udf70",stock:50},
+{id:104,category:"Desserts",name:"Carrot cake",price:110,icon:"\ud83c\udf70",stock:50},
+{id:105,category:"Desserts",name:"Brownies",price:100,icon:"\ud83c\udf70",stock:50},
+{id:106,category:"Desserts",name:"English cake",price:60,icon:"\ud83c\udf70",stock:50},
+{id:107,category:"Desserts",name:"Tiramisu",price:110,icon:"\ud83c\udf70",stock:50},
+{id:108,category:"Desserts",name:"Waffle ORG",price:90,icon:"\ud83e\uddc7",stock:50},
+{id:109,category:"Desserts",name:"Waflle Mix",price:110,icon:"\ud83e\uddc7",stock:50},
+{id:110,category:"Desserts",name:"Waflle 9AM",price:140,icon:"\ud83e\uddc7",stock:50},
+{id:111,category:"Desserts",name:"Waffle cup",price:100,icon:"\ud83e\uddc7",stock:50},
+{id:112,category:"Desserts",name:"Iced bite",price:120,icon:"\ud83c\udf68",stock:50},
+{id:113,category:"Desserts",name:"Croissant plain",price:70,icon:"\ud83e\udd50",stock:50},
+{id:114,category:"Desserts",name:"Croissant MIX",price:95,icon:"\ud83e\udd50",stock:50},
+{id:115,category:"Desserts",name:"Muffin",price:70,icon:"\ud83e\uddc1",stock:50},
+{id:116,category:"Desserts",name:"Pan cake",price:90,icon:"\ud83e\udd5e",stock:50},
+{id:117,category:"Desserts",name:"Pan cake Mix",price:110,icon:"\ud83e\udd5e",stock:50},
+{id:118,category:"Cookies",name:"Original / Triple / Redvelvet",price:60,icon:"\ud83c\udf6a",stock:50},
+{id:119,category:"Cookies",name:"Pecan / coffee / Konafa P",price:70,icon:"\ud83c\udf6a",stock:50},
+{id:120,category:"Cookies",name:"Pistashio",price:80,icon:"\ud83c\udf6a",stock:50},
+{id:121,category:"Extras",name:"Coffee",price:50,icon:"\u2795",stock:50},
+{id:122,category:"Extras",name:"Milk",price:30,icon:"\u2795",stock:50},
+{id:123,category:"Extras",name:"Flavor",price:30,icon:"\u2795",stock:50},
+{id:124,category:"Extras",name:"Boba",price:50,icon:"\u2795",stock:50},
+{id:125,category:"Extras",name:"Sauce",price:30,icon:"\u2795",stock:50},
+{id:126,category:"Extras",name:"Honey",price:30,icon:"\u2795",stock:50},
+{id:127,category:"Extras",name:"Nuts",price:40,icon:"\u2795",stock:50},
+{id:128,category:"Extras",name:"Ice cup",price:15,icon:"\u2795",stock:50},
+{id:129,category:"Extras",name:"Marchmello",price:30,icon:"\u2795",stock:50},
+{id:130,category:"Extras",name:"Ice Cream",price:50,icon:"\u2795",stock:50}
+];
+const STORAGE_KEY='nineam_demo_v3';
+let savedData=null;
+try{savedData=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}catch(e){savedData=null}
+let data=savedData||{
+ products:seedProducts,sales:[],expenses:[],audit:[],shift:null,
+ tables:Array.from({length:16},(_,i)=>({id:i+1,status:'free',amount:0})),
+ users:{
+  manager:{name:'أحمد',pin:'1234',role:'manager'},
+  cashier:{name:'محمد',pin:'1111',role:'cashier'}
+ },
+ permissions:{
+  cashier:{sell:true,expenses:true,openShift:false,viewReports:false,viewStock:false,discount:false,reprint:false,manualDrawer:false,editInvoice:false,cancelOrder:false,closeShift:false}
+ },
+ settings:{branchName:'9AM',invoiceStart:1001,requireReason:true,lockClosedShift:true},
+ rawMaterials:[
+  {id:'m1',category:'بن وقهوة',name:'بن تركي',unit:'كجم',stock:8},
+  {id:'m2',category:'بن وقهوة',name:'بن إسبريسو',unit:'كجم',stock:12},
+  {id:'m3',category:'بن وقهوة',name:'قهوة سريعة الذوبان',unit:'كجم',stock:3},
+  {id:'m4',category:'ألبان',name:'لبن كامل الدسم',unit:'لتر',stock:40},
+  {id:'m5',category:'ألبان',name:'كريمة خفق',unit:'لتر',stock:8},
+  {id:'m6',category:'ألبان',name:'آيس كريم فانيليا',unit:'علبة',stock:10},
+  {id:'m7',category:'نكهات وصوص',name:'صوص كراميل',unit:'زجاجة',stock:6},
+  {id:'m8',category:'نكهات وصوص',name:'صوص شوكولاتة',unit:'زجاجة',stock:6},
+  {id:'m9',category:'نكهات وصوص',name:'سيرب فانيليا',unit:'زجاجة',stock:4},
+  {id:'m10',category:'نكهات وصوص',name:'سيرب بندق',unit:'زجاجة',stock:4},
+  {id:'m11',category:'نكهات وصوص',name:'سيرب كراميل',unit:'زجاجة',stock:4},
+  {id:'m12',category:'نكهات وصوص',name:'سيرب نعناع',unit:'زجاجة',stock:3},
+  {id:'m13',category:'مشروبات باردة',name:'ريدبول',unit:'علبة',stock:24},
+  {id:'m14',category:'مشروبات باردة',name:'مياه صغيرة',unit:'زجاجة',stock:48},
+  {id:'m15',category:'مشروبات باردة',name:'مشروبات غازية متنوعة',unit:'علبة',stock:48},
+  {id:'m16',category:'فواكه',name:'مانجو',unit:'كجم',stock:12},
+  {id:'m17',category:'فواكه',name:'فراولة',unit:'كجم',stock:10},
+  {id:'m18',category:'فواكه',name:'برتقال',unit:'كجم',stock:18},
+  {id:'m19',category:'فواكه',name:'جوافة',unit:'كجم',stock:10},
+  {id:'m20',category:'فواكه',name:'ليمون',unit:'كجم',stock:8},
+  {id:'m21',category:'فواكه',name:'نعناع',unit:'ربطة',stock:15},
+  {id:'m22',category:'جاف',name:'سكر أبيض',unit:'كجم',stock:15},
+  {id:'m23',category:'جاف',name:'سكر بني',unit:'كجم',stock:5},
+  {id:'m24',category:'جاف',name:'شاي',unit:'علبة',stock:8},
+  {id:'m25',category:'جاف',name:'شاي أخضر',unit:'علبة',stock:5},
+  {id:'m26',category:'جاف',name:'ماتشا',unit:'كجم',stock:2},
+  {id:'m27',category:'تغليف',name:'أكواب ساخن',unit:'كرتونة',stock:6},
+  {id:'m28',category:'تغليف',name:'أكواب بارد',unit:'كرتونة',stock:6},
+  {id:'m29',category:'تغليف',name:'أغطية أكواب',unit:'كرتونة',stock:5},
+  {id:'m30',category:'تغليف',name:'شفاطات',unit:'كيس',stock:8},
+  {id:'m31',category:'تغليف',name:'مناديل',unit:'كرتونة',stock:4},
+  {id:'m32',category:'حلويات',name:'مولتن كيك',unit:'قطعة',stock:12},
+  {id:'m33',category:'حلويات',name:'تشيز كيك',unit:'قطعة',stock:12},
+  {id:'m34',category:'حلويات',name:'براونيز',unit:'قطعة',stock:15},
+  {id:'m35',category:'حلويات',name:'كرواسون',unit:'قطعة',stock:18}
+ ],
+ weeklyCounts:[]
+};
+let currentUser=null,cart={},currentCategory='الكل';
+
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function now(){return new Date().toLocaleString('ar-EG')}
+function audit(action,details){
+ data.audit.unshift({time:now(),user:currentUser?currentUser.name:'النظام',action,details});
+ save();renderAll();
+}
+function login(){
+ const role=document.getElementById('loginUser').value;
+ const pin=document.getElementById('loginPin').value.trim();
+
+ if(!data.users)data.users={};
+ if(!data.users.manager)data.users.manager={name:'أحمد',pin:'1234',role:'manager'};
+ if(!data.users.cashier)data.users.cashier={name:'محمد',pin:'1111',role:'cashier'};
+
+ let account=data.users[role];
+ // Default recovery credentials always work, even if old stored data is damaged.
+ if(role==='manager'&&pin==='1234'){
+  data.users.manager={name:account?.name||'أحمد',pin:'1234',role:'manager'};
+  account=data.users.manager;
+  save();
+ }else if(role==='cashier'&&pin==='1111'){
+  data.users.cashier={name:account?.name||'محمد',pin:'1111',role:'cashier'};
+  account=data.users.cashier;
+  save();
+ }
+
+ const ok=account&&String(pin)===String(account.pin);
+ if(!ok){document.getElementById('loginMsg').textContent='الرقم السري غير صحيح — استخدم المدير 1234';return}
+ currentUser={name:account.name,role:account.role};
+ document.getElementById('loginScreen').classList.add('hidden');
+ document.getElementById('systemScreen').classList.remove('hidden');
+ document.getElementById('currentUserLabel').textContent=currentUser.name+'، '+(currentUser.role==='manager'?'مدير':'كاشير');
+ document.querySelectorAll('.managerOnly').forEach(x=>x.classList.toggle('hidden',currentUser.role!=='manager'));
+ audit('تسجيل دخول','تم الدخول إلى النظام');
+ renderAll();
+}
+function logout(){audit('تسجيل خروج','تم الخروج من النظام');location.reload()}
+function showPage(name,btn){
+ document.querySelectorAll('main section[id^="page-"]').forEach(x=>x.classList.add('hidden'));
+ document.getElementById('page-'+name).classList.remove('hidden');
+ document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('active'));btn.classList.add('active');
+ renderAll();
+}
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openShiftModal(){if(!requirePermission('openShift','فتح الوردية'))return;openModal('shiftOpenModal')}
+function startShift(){
+ if(data.shift&&data.shift.open){alert('في وردية مفتوحة بالفعل');return}
+ const opening=Number(document.getElementById('openingCash').value||0);
+ const openedNow=new Date();
+ data.shift={
+  open:true,
+  openedAt:openedNow.toLocaleString('ar-EG'),
+  openedTimestamp:openedNow.getTime(),
+  businessDate:openedNow.toLocaleDateString('ar-EG'),
+  openedBy:currentUser.name,
+  openingCash:opening
+ };
+ save();audit('فتح وردية','رصيد افتتاحي '+opening+' جنيه');closeModal('shiftOpenModal');renderAll();
+}
+function setCategory(cat,btn){currentCategory=cat;document.querySelectorAll('#categoryTabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderProducts()}
+function renderProducts(){
+ const q=(document.getElementById('search')?.value||'').trim();
+ const box=document.getElementById('products');
+ box.innerHTML=data.products.filter(p=>(currentCategory==='الكل'||p.category===currentCategory)&&p.name.toLowerCase().includes(q.toLowerCase())).map(p=>`
+  <button class="product" onclick="addItem(${p.id})">
+   <div class="icon">${p.image?`<img src="${p.image}" alt="${p.name}">`:p.icon}</div><b>${p.name}</b><div class="small">${p.category||''} - المتاح ${p.stock}</div><div class="price">${p.price} جنيه</div>
+  </button>`).join('');
+}
+function addItem(id){
+ const p=data.products.find(x=>x.id===id);
+ if(!data.shift||!data.shift.open){alert('لازم تفتح وردية الأول');return}
+ if(p.stock<=0){alert('الصنف غير متاح');return}
+ cart[id]=(cart[id]||0)+1;renderCart();
+}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){
+ const box=document.getElementById('cartItems');const ids=Object.keys(cart);
+ box.innerHTML=ids.length?ids.map(id=>{const p=data.products.find(x=>x.id==id),q=cart[id];return `
+ <div class="row"><div><b>${p.name}</b><div class="small">${p.price*q} جنيه</div></div>
+ <div class="qty"><button onclick="changeQty(${id},1)">+</button><b>${q}</b><button onclick="changeQty(${id},-1)">−</button></div></div>`}).join(''):'<div class="small" style="text-align:center;margin-top:50px">اختار الأصناف</div>';
+ const sub=ids.reduce((s,id)=>{const p=data.products.find(x=>x.id==id);return s+p.price*cart[id]},0),tax=Math.round(sub*.14);
+ document.getElementById('subtotal').textContent=sub+' جنيه';document.getElementById('tax').textContent=tax+' جنيه';document.getElementById('total').textContent=(sub+tax)+' جنيه';
+}
+function completeSale(){
+ if(!requirePermission('sell','تسجيل المبيعات'))return;
+ if(!data.shift||!data.shift.open){alert('لازم تفتح وردية الأول');return}
+ const ids=Object.keys(cart);if(!ids.length){alert('اختار أصناف');return}
+ const items=ids.map(id=>{const p=data.products.find(x=>x.id==id);return{id:p.id,name:p.name,qty:cart[id],price:p.price}});
+ const sub=items.reduce((s,x)=>s+x.qty*x.price,0),tax=Math.round(sub*.14),total=sub+tax;
+ const type=document.getElementById('orderType').value,table=Number(document.getElementById('tableSelect').value||0),payment=document.getElementById('paymentMethod').value;
+ const receiptClock=getReceiptDateTime();
+ data.sales.unshift({
+  id:Date.now(),
+  time:now(),
+  businessDate:receiptClock.businessDate,
+  actualTime:receiptClock.actualTime,
+  user:currentUser.name,
+  items,total,payment,type,table,status:'paid'
+ });
+ items.forEach(it=>{const p=data.products.find(x=>x.id===it.id);p.stock-=it.qty});
+ if(type==='طاولة'&&table){const t=data.tables.find(x=>x.id===table);t.status='busy';t.amount=total}
+ save();audit('بيع جديد','فاتورة '+total+' جنيه، '+payment);
+ if(payment==='نقدي'&&document.getElementById('drawerEnabled')?.checked){openDrawerCommand()}
+ if(document.getElementById('autoPrint')?.checked){printReceipt(data.sales[0])}
+ cart={};renderCart();renderAll();alert('تم تسجيل البيع');
+}
+function addExpense(){
+ if(!requirePermission('expenses','تسجيل المصروفات'))return;
+ if(!data.shift||!data.shift.open){alert('لازم تفتح وردية الأول');return}
+ const desc=document.getElementById('expenseDesc').value.trim(),amount=Number(document.getElementById('expenseAmount').value||0);
+ if(!desc||amount<=0){alert('اكتب البيان والمبلغ');return}
+ data.expenses.unshift({id:Date.now(),time:now(),user:currentUser.name,desc,amount});
+ save();audit('تسجيل مصروف',desc+'، '+amount+' جنيه');
+ document.getElementById('expenseDesc').value='';document.getElementById('expenseAmount').value='';renderAll();
+}
+function openCloseShift(){
+ if(currentUser.role!=='manager'){alert('صلاحية مدير فقط');return}
+ if(!data.shift||!data.shift.open){alert('لا توجد وردية مفتوحة');return}
+ const s=totals(),expected=data.shift.openingCash+s.cash-s.expenses;
+ document.getElementById('closeSummary').innerHTML=`<div class="card">
+ <div class="sum"><span>تاريخ الوردية</span><b>${data.shift.businessDate||getBusinessDate()}</b></div>
+ <div class="sum"><span>إجمالي المبيعات</span><b>${s.total} جنيه</b></div>
+ <div class="sum"><span>النقدي</span><b>${s.cash} جنيه</b></div>
+ <div class="sum"><span>الفيزا</span><b>${s.card} جنيه</b></div>
+ <div class="sum"><span>المصروفات</span><b>${s.expenses} جنيه</b></div>
+ <div class="sum total"><span>المفروض في الدرج</span><span>${expected} جنيه</span></div></div>`;
+ document.getElementById('actualCash').value=expected;openModal('closeShiftModal');
+}
+function confirmCloseShift(){
+ const s=totals(),expected=data.shift.openingCash+s.cash-s.expenses,actual=Number(document.getElementById('actualCash').value||0),diff=actual-expected;
+ const closed={...data.shift,open:false,closedAt:now(),closedBy:currentUser.name,expectedCash:expected,actualCash:actual,difference:diff,notes:document.getElementById('closeNotes').value};
+ data.shift=closed;save();audit('إغلاق وردية','فرق الخزنة '+diff+' جنيه');closeModal('closeShiftModal');renderAll();alert('تم إغلاق الوردية، فرق الخزنة '+diff+' جنيه');
+}
+function totals(){
+ const total=data.sales.reduce((s,x)=>s+x.total,0);
+ const cash=data.sales.filter(x=>x.payment==='نقدي').reduce((s,x)=>s+x.total,0);
+ const card=data.sales.filter(x=>x.payment==='فيزا').reduce((s,x)=>s+x.total,0);
+ const mixed=data.sales.filter(x=>x.payment==='مختلط').reduce((s,x)=>s+x.total,0);
+ const expenses=data.expenses.reduce((s,x)=>s+x.amount,0);
+ return{total,cash,card,mixed,expenses};
+}
+function renderTables(){
+ document.getElementById('tablesGrid').innerHTML=data.tables.map(t=>`<div class="tablecard ${t.status}">
+ <b>طاولة ${t.id}</b><div class="small">${t.status==='free'?'فاضية':'مشغولة'}</div><div>${t.amount||0} جنيه</div>
+ ${t.status==='busy'&&currentUser?.role==='manager'?`<button class="btn secondary" style="margin-top:8px" onclick="freeTable(${t.id})">إخلاء الطاولة</button>`:''}</div>`).join('');
+ document.getElementById('tableSelect').innerHTML=data.tables.map(t=>`<option value="${t.id}">طاولة ${t.id}</option>`).join('');
+}
+function freeTable(id){const t=data.tables.find(x=>x.id===id);t.status='free';t.amount=0;save();audit('إخلاء طاولة','طاولة '+id);renderAll()}
+function renderExpenses(){document.getElementById('expensesList').innerHTML=data.expenses.length?data.expenses.map(e=>`<div class="row"><div><b>${e.desc}</b><div class="small">${e.time}، ${e.user}</div></div><b>${e.amount} جنيه</b></div>`).join(''):'<div class="small">لا توجد مصروفات</div>'}
+function renderShift(){
+ const s=totals(),expected=(data.shift?.openingCash||0)+s.cash-s.expenses;
+ document.getElementById('shiftStats').innerHTML=[
+  ['المبيعات',s.total],['النقدي',s.cash],['المصروفات',s.expenses],['المفروض في الدرج',expected]
+ ].map(x=>`<div class="stat"><div class="small">${x[0]}</div><b>${x[1]} جنيه</b></div>`).join('');
+ document.getElementById('salesTable').innerHTML=`<table><tr><th>الوقت</th><th>المستخدم</th><th>النوع</th><th>الدفع</th><th>الإجمالي</th></tr>${data.sales.map(x=>`<tr><td>${x.time}</td><td>${x.user}</td><td>${x.type}</td><td>${x.payment}</td><td>${x.total}</td></tr>`).join('')}</table>`;
+}
+function renderAudit(){document.getElementById('auditTable').innerHTML=`<table><tr><th>الوقت</th><th>المستخدم</th><th>الحركة</th><th>التفاصيل</th></tr>${data.audit.map(x=>`<tr><td>${x.time}</td><td>${x.user}</td><td>${x.action}</td><td>${x.details}</td></tr>`).join('')}</table>`}
+function renderInventory(){document.getElementById('inventoryTable').innerHTML=`<table><tr><th>الصنف</th><th>الرصيد</th><th>الحالة</th></tr>${data.products.map(p=>`<tr><td>${p.name}</td><td>${p.stock}</td><td>${p.stock<10?'منخفض':'جيد'}</td></tr>`).join('')}</table>`}
+function renderAll(){
+ ensureDataDefaults();renderProducts();renderCart();renderTables();renderExpenses();renderShift();renderAudit();renderInventory();renderInvoiceManagement();loadHardwareSettings();loadPermissions();renderDailyReports();renderWeeklyStock();renderProductImageManager();
+ document.getElementById('shiftLabel').textContent=data.shift&&data.shift.open
+ ?'وردية '+(data.shift.businessDate||'')+' مفتوحة من '+data.shift.openedAt
+ :'لا توجد وردية مفتوحة';
+}
+
+function getReceiptSettings(){
+ return data.hardware||{
+  title:'9AM CAFE',header:'شكرا لزيارتكم',footer:'نتمنى نشوفكم تاني',
+  copies:1,showCashier:true,showOrderType:true,showTableNumber:true,
+  showTax:true,showPayment:true,autoPrint:true,drawer:true
+ }
+}
+function printReceipt(sale){
+ const st=getReceiptSettings();
+ const lines=sale.items.map(x=>x.name+' × '+x.qty+' = '+(x.qty*x.price)+' جنيه').join('\n');
+ const sub=sale.items.reduce((s,x)=>s+x.qty*x.price,0);
+ const tax=sale.total-sub;
+ let text=(st.title||'9AM CAFE')+'\n';
+ if(st.header) text+=st.header+'\n';
+ text+='----------------\n';
+ text+='رقم الفاتورة '+sale.id+'\n';
+ text+='تاريخ الوردية '+(sale.businessDate||getBusinessDate())+'\n';
+ text+='وقت الطلب '+(sale.actualTime||sale.time)+'\n';
+ if(st.showCashier) text+='الكاشير '+sale.user+'\n';
+ if(st.showOrderType) text+='نوع الطلب '+sale.type+'\n';
+ if(st.showTableNumber&&sale.table) text+='الطاولة '+sale.table+'\n';
+ text+='----------------\n'+lines+'\n----------------\n';
+ text+='الإجمالي الفرعي '+sub+' جنيه\n';
+ if(st.showTax) text+='الضريبة '+tax+' جنيه\n';
+ text+='الإجمالي '+sale.total+' جنيه\n';
+ if(st.showPayment) text+='الدفع '+sale.payment+'\n';
+ if(st.footer) text+='----------------\n'+st.footer;
+ const copies=Number(st.copies||1);
+ for(let i=0;i<copies;i++){
+  const w=window.open('','receipt'+i,'width=360,height=600');
+  if(!w){alert('المتصفح منع نافذة الطباعة');return}
+  w.document.write('<pre style="font-family:monospace;direction:rtl;text-align:right;font-size:14px">'+text+'</pre>');
+  w.document.close();w.focus();w.print();
+ }
+ audit('طباعة فاتورة','فاتورة '+sale.total+' جنيه، عدد النسخ '+copies);
+}
+function openDrawerCommand(){audit('فتح درج الكاشير','فتح تلقائي بعد دفع نقدي');console.log('ESC POS drawer pulse command')}
+function testPrint(){printReceipt({time:now(),items:[{name:'فاتورة اختبار',qty:1,price:0}],total:0,payment:'اختبار'})}
+function testDrawer(){if(currentUser.role!=='manager'){alert('صلاحية مدير فقط');return}openDrawerCommand();alert('تم إرسال أمر اختبار فتح الدرج في النسخة التجريبية')}
+function saveHardware(){
+ data.hardware={
+  connection:document.getElementById('printerConnection').value,
+  address:document.getElementById('printerAddress').value,
+  paper:document.getElementById('paperSize').value,
+  copies:Number(document.getElementById('printCopies').value||1),
+  title:document.getElementById('receiptTitle').value,
+  header:document.getElementById('receiptHeader').value,
+  footer:document.getElementById('receiptFooter').value,
+  showCashier:document.getElementById('showCashier').checked,
+  showOrderType:document.getElementById('showOrderType').checked,
+  showTableNumber:document.getElementById('showTableNumber').checked,
+  showTax:document.getElementById('showTax').checked,
+  showPayment:document.getElementById('showPayment').checked,
+  autoPrint:document.getElementById('autoPrint').checked,
+  drawer:document.getElementById('drawerEnabled').checked
+ };
+ save();audit('تعديل إعدادات الأجهزة','تم حفظ إعدادات الريسيت والطباعة والدرج');alert('تم حفظ الإعدادات')
+}
+
+
+function manualOpenDrawer(){
+ if(!requirePermission('manualDrawer','فتح الدرج بدون أوردر'))return;
+ const reason=prompt('اكتب سبب فتح الدرج بدون أوردر');
+ if(!reason){alert('لازم تكتب السبب');return}
+ openDrawerCommand();
+ audit('فتح درج بدون أوردر',reason);
+ alert('تم تسجيل فتح الدرج في سجل الحركات');
+}
+function editInvoice(id){
+ if(!requirePermission('editInvoice','تعديل الفاتورة'))return;
+ const sale=data.sales.find(x=>x.id===id);
+ if(!sale){return}
+ const newTotal=Number(prompt('اكتب الإجمالي الجديد',sale.total));
+ if(!Number.isFinite(newTotal)||newTotal<0){alert('قيمة غير صحيحة');return}
+ const reason=prompt('اكتب سبب تعديل الفاتورة');
+ if(!reason){alert('لازم تكتب السبب');return}
+ const old=sale.total;
+ sale.total=newTotal;
+ sale.edited=true;
+ sale.editReason=reason;
+ sale.editedBy=currentUser.name;
+ sale.editedAt=now();
+ save();
+ audit('تعديل فاتورة','فاتورة '+id+' من '+old+' إلى '+newTotal+' جنيه، السبب '+reason);
+ renderAll();
+}
+function cancelOrder(id){
+ if(!requirePermission('cancelOrder','إلغاء الأوردر بالكامل'))return;
+ const sale=data.sales.find(x=>x.id===id);
+ if(!sale){return}
+ if(sale.status==='cancelled'){alert('الأوردر ملغي بالفعل');return}
+ const reason=prompt('اكتب سبب إلغاء الأوردر بالكامل');
+ if(!reason){alert('لازم تكتب السبب');return}
+ sale.status='cancelled';
+ sale.cancelReason=reason;
+ sale.cancelledBy=currentUser.name;
+ sale.cancelledAt=now();
+ sale.items.forEach(it=>{const p=data.products.find(x=>x.id===it.id);if(p)p.stock+=it.qty});
+ if(sale.table){const t=data.tables.find(x=>x.id===sale.table);if(t){t.status='free';t.amount=0}}
+ save();
+ audit('إلغاء أوردر بالكامل','فاتورة '+id+'، السبب '+reason);
+ renderAll();
+}
+function renderInvoiceManagement(){
+ const box=document.getElementById('invoiceManagementTable');
+ if(!box)return;
+ box.innerHTML=`<table><tr><th>الرقم</th><th>الوقت</th><th>الكاشير</th><th>الإجمالي</th><th>الحالة</th><th>الإجراءات</th></tr>${
+ data.sales.map(x=>`<tr>
+ <td>${x.id}</td><td>${x.time}</td><td>${x.user}</td><td>${x.total} جنيه</td>
+ <td>${x.status==='cancelled'?'ملغي':'مدفوع'}${x.edited?'، معدل':''}</td>
+ <td>
+  <button class="btn secondary" onclick="editInvoice(${x.id})" ${x.status==='cancelled'?'disabled':''}>تعديل</button>
+  <button class="btn red" onclick="cancelOrder(${x.id})" ${x.status==='cancelled'?'disabled':''}>إلغاء الأوردر</button>
+ </td></tr>`).join('')
+ }</table>`;
+}
+function loadHardwareSettings(){
+ const st=getReceiptSettings();
+ if(document.getElementById('printCopies'))document.getElementById('printCopies').value=String(st.copies||1);
+ if(document.getElementById('receiptTitle'))document.getElementById('receiptTitle').value=st.title||'9AM CAFE';
+ if(document.getElementById('receiptHeader'))document.getElementById('receiptHeader').value=st.header||'';
+ if(document.getElementById('receiptFooter'))document.getElementById('receiptFooter').value=st.footer||'';
+ ['showCashier','showOrderType','showTableNumber','showTax','showPayment','autoPrint','drawerEnabled'].forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;
+  const map={drawerEnabled:'drawer'};el.checked=st[map[id]||id]!==false;
+ });
+}
+
+
+let stockView='all';
+
+function ensureDataDefaults(){
+ if(!data.users)data.users={};
+ if(!data.users.manager)data.users.manager={name:'أحمد',pin:'1234',role:'manager'};
+ if(!data.users.cashier)data.users.cashier={name:'محمد',pin:'1111',role:'cashier'};
+ if(!data.users.manager.pin)data.users.manager.pin='1234';
+ if(!data.users.cashier.pin)data.users.cashier.pin='1111';
+ if(!data.permissions)data.permissions={cashier:{sell:true,expenses:true,openShift:false,viewReports:false,viewStock:false,discount:false,reprint:false,manualDrawer:false,editInvoice:false,cancelOrder:false,closeShift:false}};
+ if(!data.settings)data.settings={branchName:'9AM',invoiceStart:1001,requireReason:true,lockClosedShift:true};
+ if(!data.rawMaterials)data.rawMaterials=[];
+ if(!data.weeklyCounts)data.weeklyCounts=[];
+ save();
+}
+function hasPermission(key){
+ if(!currentUser)return false;
+ if(currentUser.role==='manager')return true;
+ return !!data.permissions?.cashier?.[key];
+}
+function requirePermission(key,label){
+ if(hasPermission(key))return true;
+ alert('ليس لديك صلاحية '+label);
+ audit('محاولة بدون صلاحية',label);
+ return false;
+}
+function changePassword(){
+ if(currentUser.role!=='manager'){alert('صلاحية مدير فقط');return}
+ const key=document.getElementById('passwordUser').value;
+ const p1=document.getElementById('newPassword').value.trim();
+ const p2=document.getElementById('confirmPassword').value.trim();
+ if(p1.length<4){alert('الباسورد لازم يكون 4 أرقام أو أكثر');return}
+ if(p1!==p2){alert('تأكيد الباسورد غير مطابق');return}
+ data.users[key].pin=p1;
+ save();audit('تغيير باسورد','تم تغيير باسورد '+data.users[key].name);
+ document.getElementById('newPassword').value='';
+ document.getElementById('confirmPassword').value='';
+ alert('تم تغيير الباسورد');
+}
+function savePermissions(){
+ if(currentUser.role!=='manager'){alert('صلاحية مدير فقط');return}
+ data.permissions.cashier={
+  sell:document.getElementById('permSell').checked,
+  expenses:document.getElementById('permExpenses').checked,
+  openShift:document.getElementById('permOpenShift').checked,
+  viewReports:document.getElementById('permViewReports').checked,
+  viewStock:document.getElementById('permViewStock').checked,
+  discount:document.getElementById('permDiscount').checked,
+  reprint:document.getElementById('permReprint').checked,
+  manualDrawer:document.getElementById('permManualDrawer').checked,
+  editInvoice:document.getElementById('permEditInvoice').checked,
+  cancelOrder:document.getElementById('permCancelOrder').checked,
+  closeShift:document.getElementById('permCloseShift').checked
+ };
+ save();audit('تعديل صلاحيات','تم حفظ صلاحيات الكاشير');alert('تم حفظ الصلاحيات');
+}
+function loadPermissions(){
+ const p=data.permissions?.cashier||{};
+ const map={permSell:'sell',permExpenses:'expenses',permOpenShift:'openShift',permViewReports:'viewReports',permViewStock:'viewStock',permDiscount:'discount',permReprint:'reprint',permManualDrawer:'manualDrawer',permEditInvoice:'editInvoice',permCancelOrder:'cancelOrder',permCloseShift:'closeShift'};
+ Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.checked=!!p[key]});
+ const s=data.settings||{};
+ if(document.getElementById('branchName'))document.getElementById('branchName').value=s.branchName||'9AM';
+ if(document.getElementById('invoiceStart'))document.getElementById('invoiceStart').value=s.invoiceStart||1001;
+ if(document.getElementById('requireReason'))document.getElementById('requireReason').checked=s.requireReason!==false;
+ if(document.getElementById('lockClosedShift'))document.getElementById('lockClosedShift').checked=s.lockClosedShift!==false;
+}
+function saveGeneralSettings(){
+ data.settings={
+  branchName:document.getElementById('branchName').value||'9AM',
+  invoiceStart:Number(document.getElementById('invoiceStart').value||1001),
+  requireReason:document.getElementById('requireReason').checked,
+  lockClosedShift:document.getElementById('lockClosedShift').checked
+ };
+ save();audit('تعديل الإعدادات العامة','تم حفظ إعدادات الفرع');alert('تم الحفظ');
+}
+function todaySales(){
+ const businessDate=getBusinessDate();
+ return data.sales.filter(x=>(x.businessDate||String(x.time).split('،')[0])===businessDate);
+}
+function renderDailyReports(){
+ const sales=todaySales();
+ const active=sales.filter(x=>x.status!=='cancelled');
+ const cancelled=sales.filter(x=>x.status==='cancelled');
+ const total=active.reduce((s,x)=>s+x.total,0);
+ const cash=active.filter(x=>x.payment==='نقدي').reduce((s,x)=>s+x.total,0);
+ const card=active.filter(x=>x.payment==='فيزا').reduce((s,x)=>s+x.total,0);
+ const mixed=active.filter(x=>x.payment==='مختلط').reduce((s,x)=>s+x.total,0);
+ const expenses=data.expenses.reduce((s,x)=>s+x.amount,0);
+ const avg=active.length?Math.round(total/active.length):0;
+ const stats=document.getElementById('dailyReportStats');
+ if(stats)stats.innerHTML=[
+  ['مبيعات اليوم',total],['عدد الفواتير',active.length],['متوسط الفاتورة',avg],['المصروفات',expenses]
+ ].map(x=>`<div class="stat"><div class="small">${x[0]}</div><b>${x[1]}${typeof x[1]==='number'&&x[0]!=='عدد الفواتير'?' جنيه':''}</b></div>`).join('');
+ const pay=document.getElementById('dailyPaymentSummary');
+ if(pay)pay.innerHTML=`<div class="sum"><span>نقدي</span><b>${cash} جنيه</b></div><div class="sum"><span>فيزا</span><b>${card} جنيه</b></div><div class="sum"><span>مختلط</span><b>${mixed} جنيه</b></div>`;
+ const ops=document.getElementById('dailyOperationSummary');
+ if(ops)ops.innerHTML=`<div class="sum"><span>فواتير ملغاة</span><b>${cancelled.length}</b></div><div class="sum"><span>فواتير معدلة</span><b>${sales.filter(x=>x.edited).length}</b></div><div class="sum"><span>طلبات طاولات</span><b>${active.filter(x=>x.type==='طاولة').length}</b></div><div class="sum"><span>تيك أواي</span><b>${active.filter(x=>x.type==='تيك أواي').length}</b></div>`;
+ const itemMap={};
+ active.forEach(s=>s.items.forEach(i=>{itemMap[i.name]=(itemMap[i.name]||0)+i.qty}));
+ const top=Object.entries(itemMap).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const topBox=document.getElementById('dailyTopItems');
+ if(topBox)topBox.innerHTML=top.length?`<table><tr><th>الصنف</th><th>الكمية</th></tr>${top.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</table>`:'<div class="small">لا توجد مبيعات اليوم</div>';
+ const ex=document.getElementById('dailyExceptions');
+ if(ex)ex.innerHTML=`<table><tr><th>الفاتورة</th><th>الحالة</th><th>السبب</th><th>المستخدم</th></tr>${sales.filter(x=>x.edited||x.status==='cancelled').map(x=>`<tr><td>${x.id}</td><td>${x.status==='cancelled'?'ملغاة':'معدلة'}</td><td>${x.cancelReason||x.editReason||'-'}</td><td>${x.cancelledBy||x.editedBy||'-'}</td></tr>`).join('')}</table>`;
+}
+function printDailyReport(){
+ if(!requirePermission('viewReports','مشاهدة وطباعة التقارير'))return;
+ window.print();
+ audit('طباعة تقرير يومي','تمت طباعة التقرير اليومي');
+}
+function weeklyRows(){
+ const menu=data.products.map(p=>({key:'p'+p.id,type:'menu',category:p.category||'منيو',name:p.name,unit:'قطعة',book:Number(p.stock||0)}));
+ const materials=data.rawMaterials.map(m=>({key:m.id,type:'materials',category:m.category,name:m.name,unit:m.unit,book:Number(m.stock||0)}));
+ return [...menu,...materials];
+}
+function setStockView(view,btn){
+ stockView=view;
+ document.querySelectorAll('#stockTabs button').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');renderWeeklyStock();
+}
+function getDraftCount(){
+ if(!data.currentWeeklyCount){
+  data.currentWeeklyCount={date:now(),user:currentUser?.name||'',items:{}};
+  weeklyRows().forEach(r=>data.currentWeeklyCount.items[r.key]={actual:r.book,notes:''});
+ }
+ return data.currentWeeklyCount;
+}
+function updateCount(key,field,value){
+ const draft=getDraftCount();
+ if(!draft.items[key])draft.items[key]={actual:0,notes:''};
+ draft.items[key][field]=field==='actual'?Number(value||0):value;
+ save();renderWeeklySummary();
+}
+function renderWeeklySummary(){
+ const summary=document.getElementById('weeklyStockSummary');if(!summary)return;
+ const draft=getDraftCount();const rows=weeklyRows();
+ let diffCount=0,shortage=0,surplus=0;
+ rows.forEach(r=>{const actual=Number(draft.items[r.key]?.actual??r.book),d=actual-r.book;if(d!==0)diffCount++;if(d<0)shortage+=Math.abs(d);if(d>0)surplus+=d});
+ summary.innerHTML=[
+  ['إجمالي البنود',rows.length],['بنود بها فرق',diffCount],['إجمالي العجز',shortage],['إجمالي الزيادة',surplus]
+ ].map(x=>`<div class="stat"><div class="small">${x[0]}</div><b>${x[1]}</b></div>`).join('');
+}
+function renderWeeklyStock(){
+ const box=document.getElementById('weeklyStockTable');if(!box)return;
+ const draft=getDraftCount();
+ let rows=weeklyRows();
+ if(stockView==='menu')rows=rows.filter(r=>r.type==='menu');
+ if(stockView==='materials')rows=rows.filter(r=>r.type==='materials');
+ if(stockView==='variance')rows=rows.filter(r=>Number(draft.items[r.key]?.actual??r.book)!==r.book);
+ box.innerHTML=`<table><tr><th>القسم</th><th>الصنف أو الخامة</th><th>الوحدة</th><th>رصيد النظام</th><th>الجرد الفعلي</th><th>الفرق</th><th>ملاحظات</th></tr>${
+ rows.map(r=>{const actual=Number(draft.items[r.key]?.actual??r.book),diff=actual-r.book;return `<tr>
+ <td>${r.category}</td><td>${r.name}</td><td>${r.unit}</td><td>${r.book}</td>
+ <td><input type="number" value="${actual}" style="width:90px;padding:7px" onchange="updateCount('${r.key}','actual',this.value)"></td>
+ <td style="font-weight:800">${diff}</td>
+ <td><input value="${draft.items[r.key]?.notes||''}" style="min-width:160px;padding:7px" onchange="updateCount('${r.key}','notes',this.value)"></td>
+ </tr>`}).join('')
+ }</table>`;
+ renderWeeklySummary();
+}
+function resetWeeklyCount(){
+ if(!confirm('بدء نموذج جرد جديد؟'))return;
+ delete data.currentWeeklyCount;save();renderWeeklyStock();audit('بدء جرد أسبوعي','تم إنشاء نموذج جرد جديد');
+}
+function saveWeeklyCount(){
+ const draft=getDraftCount();
+ draft.savedAt=now();draft.savedBy=currentUser.name;
+ data.weeklyCounts.unshift(JSON.parse(JSON.stringify(draft)));
+ delete data.currentWeeklyCount;
+ save();audit('حفظ جرد أسبوعي','تم حفظ الجرد الأسبوعي بعدد '+weeklyRows().length+' بند');alert('تم حفظ الجرد الأسبوعي');
+ renderWeeklyStock();
+}
+function printWeeklyCount(){
+ window.print();audit('طباعة جرد أسبوعي','تمت طباعة نموذج الجرد');
+}
+
+
+function renderProductImageManager(){
+ const box=document.getElementById('productImageManager');if(!box)return;
+ const q=(document.getElementById('productImageSearch')?.value||'').toLowerCase().trim();
+ const rows=data.products.filter(p=>(p.name+' '+(p.category||'')).toLowerCase().includes(q));
+ box.innerHTML=rows.map(p=>`<div class="product-image-editor">
+  <div class="product-image-preview">${p.image?`<img src="${p.image}" alt="${p.name}">`:p.icon}</div>
+  <div><b>${p.name}</b><div class="small">${p.category||''} - ${p.price} جنيه</div></div>
+  <div>
+   <label class="upload-label">اختيار صورة<input type="file" accept="image/*" hidden onchange="uploadProductImage(${p.id},this)"></label>
+   ${p.image?`<button class="btn secondary" onclick="removeProductImage(${p.id})">حذف الصورة</button>`:''}
+  </div>
+ </div>`).join('');
+}
+function uploadProductImage(id,input){
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('اختار ملف صورة');return}
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const image=new Image();
+  image.onload=()=>{
+   const maxW=600,maxH=420;
+   let w=image.width,h=image.height;
+   const ratio=Math.min(maxW/w,maxH/h,1);w=Math.round(w*ratio);h=Math.round(h*ratio);
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,w,h);
+   const dataUrl=canvas.toDataURL('image/jpeg',0.78);
+   const p=data.products.find(x=>x.id===id);if(!p)return;
+   p.image=dataUrl;
+   try{save()}catch(err){p.image=null;alert('مساحة التخزين امتلأت. استخدم صور أصغر أو احذف بعض الصور.');return}
+   audit('تغيير صورة صنف','تمت إضافة صورة '+p.name);
+   renderAll();
+  };
+  image.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+function removeProductImage(id){
+ const p=data.products.find(x=>x.id===id);if(!p)return;
+ delete p.image;save();audit('حذف صورة صنف','تم حذف صورة '+p.name);renderAll();
+}
+function clearAllProductImages(){
+ if(!confirm('متأكد إنك عايز تمسح صور كل الأصناف؟'))return;
+ data.products.forEach(p=>delete p.image);save();audit('مسح صور الأصناف','تم مسح كل صور المنتجات');renderAll();
+}
+
+
+function getBusinessDate(){
+ if(data.shift&&data.shift.businessDate)return data.shift.businessDate;
+ if(data.shift&&data.shift.openedAt){
+  const d=new Date(data.shift.openedTimestamp||Date.now());
+  return d.toLocaleDateString('ar-EG');
+ }
+ return new Date().toLocaleDateString('ar-EG');
+}
+function getReceiptDateTime(){
+ return {
+  businessDate:getBusinessDate(),
+  actualTime:new Date().toLocaleTimeString('ar-EG')
+ };
+}
+
+
+function resetLoginAccounts(){
+ if(!confirm('استرجاع حسابات الدخول الافتراضية؟'))return;
+ data.users={
+  manager:{name:'أحمد',pin:'1234',role:'manager'},
+  cashier:{name:'محمد',pin:'1111',role:'cashier'}
+ };
+ save();
+ document.getElementById('loginUser').value='manager';
+ document.getElementById('loginPin').value='1234';
+ document.getElementById('loginMsg').textContent='تم الاسترجاع — اضغط دخول';
+}
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+  });
+}
+</script>
+
+</body>
+</html>
